@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Chump to Champ | Elite Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0B0E14; /* Deep, dark slightly blue */
+            --surface-color: rgba(255, 255, 255, 0.03);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --primary-accent: #00F0FF; /* Electric Cyan */
+            --secondary-accent: #FF0055; /* Neon Pink/Red */
+            --text-main: #FFFFFF;
+            --text-muted: #94A3B8;
+            --success: #00FF66;
+            --warning: #FFB800;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at top right, rgba(0, 240, 255, 0.1), transparent 400px),
+                              radial-gradient(circle at bottom left, rgba(255, 0, 85, 0.05), transparent 400px);
+        }
+
+        header {
+            padding: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--surface-border);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #fff, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .stat-box {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-value {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary-accent);
+        }
+        
+        .streak-value {
+            color: var(--warning);
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 0.5rem;
+        }
+
+        .day-title {
+            color: var(--primary-accent);
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .schedule-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .session-card {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            backdrop-filter: blur(16px);
+        }
+
+        .session-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .session-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary-accent);
+            box-shadow: 0 0 15px var(--primary-accent);
+        }
+
+        .session-card.pm-session::before {
+            background: var(--secondary-accent);
+            box-shadow: 0 0 15px var(--secondary-accent);
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .session-time {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        .session-badge {
+            background: rgba(255,255,255,0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .session-task {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .session-location {
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .complete-btn {
+            margin-top: 1.5rem;
+            background: rgba(0, 255, 102, 0.1);
+            border: 1px solid rgba(0, 255, 102, 0.3);
+            color: var(--success);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .complete-btn:hover:not(:disabled) {
+            background: rgba(0, 255, 102, 0.2);
+            border-color: var(--success);
+            box-shadow: 0 0 20px rgba(0, 255, 102, 0.2);
+        }
+
+        .complete-btn:disabled {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(255,255,255,0.1);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .actions {
+            margin-top: 3rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .no-go-btn {
+            background: rgba(255, 0, 85, 0.1);
+            border: 1px solid rgba(255, 0, 85, 0.3);
+            color: var(--secondary-accent);
+            padding: 1rem 3rem;
+            border-radius: 30px;
+            font-weight: 800;
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .no-go-btn:hover {
+            background: var(--secondary-accent);
+            color: #fff;
+            box-shadow: 0 0 30px rgba(255, 0, 85, 0.6);
+            transform: scale(1.05);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: #111827;
+            border: 1px solid var(--secondary-accent);
+            padding: 3rem;
+            border-radius: 24px;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,0,85,0.2);
+            transform: translateY(20px);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: translateY(0);
+        }
+
+        .modal-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            color: var(--secondary-accent);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            font-weight: 900;
+        }
+
+        .modal-text {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.5;
+            margin-bottom: 2rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .btn-cancel, .btn-confirm {
+            padding: 0.75rem 2rem;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .btn-cancel {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .btn-confirm {
+            background: var(--secondary-accent);
+            color: #fff;
+        }
+
+        .btn-confirm:hover {
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
+        }
+        
+        /* XP Bar */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--primary-accent);
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--primary-accent);
+        }
+        
+        .level-container {
+            display: flex;
+            flex-direction: column;
+            min-width: 120px;
+        }
+        
+        .level-text {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: right;
+            margin-top: 0.2rem;
+        }
+        
+        .notification-toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--primary-accent);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transform: translateX(120%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+        
+        .notification-toast.show {
+            transform: translateX(0);
+        }
+        
+        .notification-title {
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .notification-message {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .level-up-fx {
+            animation: pulse 0.5s ease 2;
+            color: var(--primary-accent);
+            text-shadow: 0 0 10px var(--primary-accent);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Elite Tracker</div>
+        <div class="stats-container">
+            <div class="stat-box">
+                <span class="stat-icon">🔥</span>
+                <span class="stat-value streak-value" id="streak-display">0</span>
+                <span style="color:var(--text-muted); font-size: 0.8rem;">Day Streak</span>
+            </div>
+            <div class="stat-box level-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <span style="font-weight: 700; font-size: 0.9rem;" id="level-display">LVL 1: ROOKIE</span>
+                    <span class="stat-value" id="xp-display" style="font-size: 0.9rem;">0 XP</span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="xp-bar"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div>
+            <h1><span class="day-title" id="today-day">Monday</span></h1>
+            <p class="subtitle" id="date-display">Date Loading...</p>
+        </div>
+
+        <div class="schedule-grid" id="schedule-container">
+            <!-- Sessions will be injected here -->
+        </div>
+
+        <div class="actions">
+            <button class="no-go-btn" id="btn-skip">I'm Skipping Today</button>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="skip-modal">
+        <div class="modal-card">
+            <h2 class="modal-title">Weakness Detected</h2>
+            <p class="modal-text">The competition is training right now. If you skip, you lose your streak and let the Coach down. Are you absolutely sure?</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="btn-cancel">Nevermind</button>
+                <button class="btn-confirm" id="btn-confirm-skip">Yes, I'm Soft</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification-toast" id="toast">
+        <div class="notification-title" id="toast-title">Coach</div>
+        <div class="notification-message" id="toast-message">Good work today.</div>
+    </div>
+
+    <script>
+        // Data Structure
+        const scheduleData = {
+            Monday: {
+                AM: { task: "15' Ball Mastery", time: "06:30", location: "Bedroom/Garage", category: "Technical" },
+                PM: { task: "Recovery & Tech (30')", time: "18:00", location: "Backyard", category: "Recovery" }
+            },
+            Tuesday: {
+                AM: { task: "15' Core Activation", time: "06:30", location: "Bedroom", category: "Physical" },
+                PM: { task: "Team Training (90')", time: "18:30", location: "Local Pitch", category: "Team" }
+            },
+            Wednesday: {
+                AM: { task: "15' Ball Mastery", time: "06:30", location: "Bedroom/Garage", category: "Technical" },
+                PM: { task: "Strength & Power (45')", time: "17:30", location: "Gym / Backyard", category: "Physical" }
+            },
+            Thursday: {
+                AM: { task: "15' Agility Primer", time: "06:30", location: "Backyard", category: "Physical" },
+                PM: { task: "Team Training (90')", time: "18:30", location: "Local Pitch", category: "Team" }
+            },
+            Friday: {
+                AM: { task: "15' Ball Mastery", time: "06:30", location: "Bedroom/Garage", category: "Technical" },
+                PM: { task: "Pre-Game Primer (20')", time: "18:00", location: "Backyard", category: "Preparation" }
+            },
+            Saturday: {
+                AM: { task: "Speed Session (30') or Match", time: "09:00", location: "Pitch", category: "Physical" },
+                PM: { task: "Active Recovery", time: "15:00", location: "Home", category: "Recovery" }
+            },
+            Sunday: {
+                AM: { task: "The Lab (60'+)", time: "10:00", location: "Local Pitch", category: "Technical Target" },
+                PM: { task: "Recovery & Tactics (30')", time: "19:00", location: "Couch", category: "Mental" }
+            }
+        };
+
+        const levelThresholds = [
+            { name: "LVL 1: ROOKIE", xp: 0 },
+            { name: "LVL 2: PRO", xp: 500 },
+            { name: "LVL 3: ELITE", xp: 1500 },
+            { name: "CHAMP", xp: 3000 }
+        ];
+
+        // State Management
+        let state = {
+            xp: 0,
+            streak: 0,
+            lastCompletedDate: null,
+            tasksCompletedToday: [] 
+        };
+
+        // Load state from LocalStorage
+        function loadState() {
+            const savedState = localStorage.getItem('chumpToChampState');
+            if (savedState) {
+                state = JSON.parse(savedState);
+            }
+            
+            // Handle streak logic based on date
+            const todayStr = new Date().toDateString();
+            if (state.lastCompletedDate) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                // If it's a new day and we didn't train yesterday (or today)
+                if (state.lastCompletedDate !== todayStr && state.lastCompletedDate !== yesterday.toDateString()) {
+                    // Missed a day, reset streak
+                    state.streak = 0;
+                    state.tasksCompletedToday = [];
+                    saveState();
+                } else if (state.lastCompletedDate !== todayStr) {
+                    // New valid day
+                    state.tasksCompletedToday = [];
+                    saveState();
+                }
+            } else {
+                state.lastCompletedDate = todayStr;
+                saveState();
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('chumpToChampState', JSON.stringify(state));
+            updateUIStats();
+        }
+
+        function calculateLevel() {
+            let currentLevel = levelThresholds[0];
+            let nextLevel = levelThresholds[1];
+            
+            for (let i = 0; i < levelThresholds.length; i++) {
+                if (state.xp >= levelThresholds[i].xp) {
+                    currentLevel = levelThresholds[i];
+                    nextLevel = levelThresholds[i + 1] || levelThresholds[i];
+                }
+            }
+            return { current: currentLevel, next: nextLevel };
+        }
+
+        function updateUIStats() {
+            document.getElementById('streak-display').innerText = state.streak;
+            document.getElementById('xp-display').innerText = state.xp + " XP";
+            
+            const levelInfo = calculateLevel();
+            const levelDisplay = document.getElementById('level-display');
+            
+            if (levelDisplay.innerText !== levelInfo.current.name && state.xp > 0) {
+                levelDisplay.classList.add('level-up-fx');
+                setTimeout(() => levelDisplay.classList.remove('level-up-fx'), 1000);
+            }
+            
+            levelDisplay.innerText = levelInfo.current.name;
+            
+            let progressPercentage = 100;
+            if (levelInfo.current !== levelInfo.next) {
+                const xpIntoLevel = state.xp - levelInfo.current.xp;
+                const xpRequired = levelInfo.next.xp - levelInfo.current.xp;
+                progressPercentage = (xpIntoLevel / xpRequired) * 100;
+            }
+            
+            document.getElementById('xp-bar').style.width = progressPercentage + '%';
+        }
+
+        function renderSchedule() {
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const date = new Date();
+            const dayName = days[date.getDay()];
+            
+            document.getElementById('today-day').innerText = dayName;
+            
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date-display').innerText = date.toLocaleDateString('en-US', options);
+
+            const todaySchedule = scheduleData[dayName];
+            const container = document.getElementById('schedule-container');
+            container.innerHTML = '';
+
+            if (todaySchedule) {
+                if (todaySchedule.AM) createSessionCard(todaySchedule.AM, 'AM', isSessionCompleted('AM'));
+                if (todaySchedule.PM) createSessionCard(todaySchedule.PM, 'PM', isSessionCompleted('PM'));
+            } else {
+                container.innerHTML = '<div class="session-card"><div class="session-task" style="color:var(--text-muted)">Rest Day. Recover well, Champion.</div></div>';
+                document.getElementById('btn-skip').style.display = 'none';
+            }
+        }
+        
+        function isSessionCompleted(timeOfDay) {
+            return state.tasksCompletedToday && state.tasksCompletedToday.includes(timeOfDay);
+        }
+
+        function createSessionCard(session, timeOfDay, completedStatus) {
+            const card = document.createElement('div');
+            card.className = `session-card ${timeOfDay === 'PM' ? 'pm-session' : ''}`;
+            
+            const btnText = completedStatus ? 'Session Logged ✓' : 'Complete Session (+50 XP)';
+            const btnDisabled = completedStatus ? 'disabled' : '';
+
+            card.innerHTML = `
+                <div class="session-header">
+                    <div class="session-time">${session.time}</div>
+                    <div class="session-badge">${session.category}</div>
+                </div>
+                <div class="session-task">${session.task}</div>
+                <div class="session-location">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    ${session.location}
+                </div>
+                <button class="complete-btn" id="btn-${timeOfDay}" ${btnDisabled} onclick="completeSession('${timeOfDay}', this)">${btnText}</button>
+            `;
+            
+            document.getElementById('schedule-container').appendChild(card);
+        }
+
+        function showToast(title, message, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-message').innerText = message;
+            
+            if (isError) {
+                toast.style.borderLeftColor = 'var(--secondary-accent)';
+                toast.querySelector('.notification-title').style.color = 'var(--secondary-accent)';
+            } else {
+                toast.style.borderLeftColor = 'var(--primary-accent)';
+                toast.querySelector('.notification-title').style.color = 'var(--text-main)';
+            }
+            
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        window.completeSession = function(timeOfDay, btnElement) {
+            if (!state.tasksCompletedToday) state.tasksCompletedToday = [];
+            if (state.tasksCompletedToday.includes(timeOfDay)) return;
+            
+            state.tasksCompletedToday.push(timeOfDay);
+            state.xp += 50;
+            state.lastCompletedDate = new Date().toDateString();
+            
+            // Set button to done
+            btnElement.disabled = true;
+            btnElement.innerText = "Session Logged ✓";
+            
+            // If both AM and PM are done, increase streak
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const todayName = days[new Date().getDay()];
+            const sessionsAvailable = Object.keys(scheduleData[todayName]).length;
+            
+            if (state.tasksCompletedToday.length === sessionsAvailable) {
+                // Streak logic 
+                state.streak += 1;
+                showToast("Day Complete", "+1 to your Streak. Elite mindset.");
+            } else {
+                showToast("Session Logged", "+50 XP. Halfway there, finish the day.");
+            }
+            
+            saveState();
+        }
+
+        // Event Listeners for Notification API
+        function askNotificationPermission() {
+            if ("Notification" in window) {
+                if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+                    Notification.requestPermission();
+                }
+            }
+        }
+
+        function sendSystemNotification(title, options) {
+            if ("Notification" in window && Notification.permission === "granted") {
+                new Notification(title, options);
+            }
+        }
+
+        // Modal Logic
+        const skipBtn = document.getElementById('btn-skip');
+        const skipModal = document.getElementById('skip-modal');
+        const cancelBtn = document.getElementById('btn-cancel');
+        const confirmSkipBtn = document.getElementById('btn-confirm-skip');
+
+        skipBtn.addEventListener('click', () => {
+            skipModal.classList.add('active');
+            askNotificationPermission();
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            skipModal.classList.remove('active');
+        });
+
+        confirmSkipBtn.addEventListener('click', () => {
+            // Accountability punishment
+            state.streak = 0;
+            state.xp = Math.max(0, state.xp - 25); // Lose XP
+            saveState();
+            
+            skipModal.classList.remove('active');
+            
+            document.body.style.animation = "shake 0.5s";
+            setTimeout(() => document.body.style.animation = "", 500);
+            
+            showToast("Coach says:", "Disappointing. Back to the bottom.", true);
+            sendSystemNotification("Coach: Missed Training", {
+                body: "You skipped today. The competition didn't. See you tomorrow.",
+                icon: "https://cdn-icons-png.flaticon.com/512/3593/3593397.png" 
+            });
+        });
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderSchedule();
+            askNotificationPermission();
+        });
+        
+        // Add a simple shake animation dynamically
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes shake {
+                0% { transform: translate(1px, 1px) rotate(0deg); }
+                10% { transform: translate(-1px, -2px) rotate(-1deg); }
+                20% { transform: translate(-3px, 0px) rotate(1deg); }
+                30% { transform: translate(3px, 2px) rotate(0deg); }
+                40% { transform: translate(1px, -1px) rotate(1deg); }
+                50% { transform: translate(-1px, 2px) rotate(-1deg); }
+                60% { transform: translate(-3px, 1px) rotate(0deg); }
+                70% { transform: translate(3px, 1px) rotate(-1deg); }
+                80% { transform: translate(-1px, -1px) rotate(1deg); }
+                90% { transform: translate(1px, 2px) rotate(0deg); }
+                100% { transform: translate(1px, -2px) rotate(-1deg); }
+            }
+        `;
+        document.head.appendChild(style);
+
+    </script>
+</body>
+</html>
